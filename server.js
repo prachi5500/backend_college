@@ -7,23 +7,28 @@ const app = express();
 
 // ✅ STEP 1: CORS SABSE PEHLE (express.json() se pehle)
 app.use(cors({
-  origin: 'https://fullstck-collgeduniya-frontend.onrender.com',
+  origin: 'http://localhost:3001',
+  // origin: 'https://fullstck-collgeduniya-frontend.onrender.com',
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  // methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  // allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-// ✅ STEP 2: JSON Parser
+
 app.use(express.json());
 
-// ✅ STEP 3: Request Logger (Debug ke liye)
 app.use((req, res, next) => {
   console.log(`${req.method} ${req.path}`);
   next();
 });
 
+
+app.use('/api/auth', require('./routes/auth'));
 // MongoDB Connection
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(process.env.MONGO_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+})
   .then(() => console.log('MongoDB Connected'))
   .catch(err => console.log('MongoDB Error:', err));
 
@@ -31,6 +36,8 @@ mongoose.connect(process.env.MONGO_URI)
 app.get('/', (req, res) => {
   res.json({ message: 'Backend is LIVE!' });
 });
+
+
 
 // College Schema
 const collegeSchema = new mongoose.Schema({
